@@ -1,0 +1,28 @@
+info:
+  name: Buchung löschen
+  type: http
+  seq: 9
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/booking/{{buchungsId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Cookie
+      value: "token={{token}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status ist 201", function () {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 30000
+
+docs: |-
+  Risiko R2. Die API dokumentiert für DELETE den Status 201.

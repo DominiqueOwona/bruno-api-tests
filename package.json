@@ -1,0 +1,15 @@
+{
+  "name": "bruno-api-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API-Tests mit Bruno gegen die öffentliche Demo-API Restful-Booker",
+  "type": "module",
+  "scripts": {
+    "test": "cd collection && bru run -r --env demo --exclude-tags abweichung --reporter-html ../berichte/bericht.html --reporter-junit ../berichte/junit.xml",
+    "test:abweichungen": "node skripte/abweichungen.mjs",
+    "test:gegenprobe": "node skripte/gegenprobe.mjs"
+  },
+  "devDependencies": {
+    "@usebruno/cli": "4.4.0"
+  }
+}

@@ -1,0 +1,59 @@
+info:
+  name: Buchung lesen und Struktur prüfen
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/booking/{{buchungsId}}"
+  headers:
+    - name: Accept
+      value: application/json
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status ist 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("Inhaltstyp ist JSON", function () {
+          expect(res.getHeader("content-type")).to.include("application/json");
+        });
+
+        test("Struktur und Typen entsprechen dem Schema", function () {
+          const datum = { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" };
+          expect(res.getBody()).to.have.jsonSchema({
+            type: "object",
+            required: ["firstname", "lastname", "totalprice", "depositpaid", "bookingdates"],
+            additionalProperties: false,
+            properties: {
+              firstname: { type: "string" },
+              lastname: { type: "string" },
+              totalprice: { type: "integer" },
+              depositpaid: { type: "boolean" },
+              bookingdates: {
+                type: "object",
+                required: ["checkin", "checkout"],
+                additionalProperties: false,
+                properties: { checkin: datum, checkout: datum }
+              },
+              additionalneeds: { type: "string" }
+            }
+          });
+        });
+
+        test("Gespeicherte Werte stimmen", function () {
+          const buchung = res.getBody();
+          expect(buchung.lastname).to.equal(bru.getVar("nachname"));
+          expect(buchung.totalprice).to.equal(150);
+          expect(buchung.additionalneeds).to.equal("Frühstück");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 30000
+
+docs: |-
+  Risiko R2 und R3. Prüft die gespeicherten Werte und den Vertrag: Pflichtfelder, Typen, Datumsformat.

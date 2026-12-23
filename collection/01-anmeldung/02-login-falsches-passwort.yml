@@ -1,0 +1,38 @@
+info:
+  name: Login mit falschem Passwort
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "username": "{{benutzer}}",
+        "password": "falsch"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Es wird kein Token ausgegeben", function () {
+          expect(res.getBody()).to.not.have.property("token");
+        });
+
+        test("Grund der Ablehnung wird genannt", function () {
+          expect(res.getBody().reason).to.equal("Bad credentials");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 30000
+
+docs: |-
+  Risiko R1. Die API antwortet mit Status 200 statt 401. Entscheidend ist hier: Es gibt kein Token.
+  Der Status ist als Abweichung A-05 beschrieben.

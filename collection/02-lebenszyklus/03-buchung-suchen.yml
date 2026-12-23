@@ -1,0 +1,34 @@
+info:
+  name: Buchung über den Nachnamen finden
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{baseUrl}}/booking?lastname={{nachname}}"
+  params:
+    - name: lastname
+      value: "{{nachname}}"
+      type: query
+  headers:
+    - name: Accept
+      value: application/json
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status ist 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("Genau die eigene Buchung wird gefunden", function () {
+          expect(res.getBody()).to.deep.equal([{ bookingid: bru.getVar("buchungsId") }]);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 30000
+
+docs: |-
+  Risiko R2. Der Filter liefert genau die eigene Buchung.

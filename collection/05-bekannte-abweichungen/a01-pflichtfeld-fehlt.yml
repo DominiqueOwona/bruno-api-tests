@@ -1,0 +1,35 @@
+info:
+  name: A-01 Pflichtfelder fehlen
+  type: http
+  seq: 1
+  tags:
+    - abweichung
+
+http:
+  method: POST
+  url: "{{baseUrl}}/booking"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "firstname": "Testa"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("A-01 erwartet Status 400", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 30000
+
+docs: |-
+  Ist: Status 500 (Serverfehler). Soll: 400 (Fehler des Aufrufers).
+  Dieser Test beschreibt das erwartete Verhalten und schlägt deshalb zurzeit fehl.

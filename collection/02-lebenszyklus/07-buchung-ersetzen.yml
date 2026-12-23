@@ -1,0 +1,46 @@
+info:
+  name: Buchung vollständig ersetzen (PUT)
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/booking/{{buchungsId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Cookie
+      value: "token={{token}}"
+  body:
+    type: json
+    data: |-
+      {
+        "firstname": "Testa",
+        "lastname": "{{nachname}}",
+        "totalprice": 275,
+        "depositpaid": false,
+        "bookingdates": {
+          "checkin": "2027-03-02",
+          "checkout": "2027-03-08"
+        },
+        "additionalneeds": "Parkplatz"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status ist 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("Alle Felder sind ersetzt", function () {
+          expect(res.getBody()).to.deep.equal(req.getBody());
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 30000
+
+docs: |-
+  Risiko R2.

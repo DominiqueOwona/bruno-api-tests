@@ -1,0 +1,44 @@
+info:
+  name: Preis 0 an der Grenze
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/booking"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "firstname": "Testa",
+        "lastname": "Bruno",
+        "totalprice": 0,
+        "depositpaid": true,
+        "bookingdates": {
+          "checkin": "2027-03-01",
+          "checkout": "2027-03-05"
+        },
+        "additionalneeds": "Frühstück"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status ist 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("Preis 0 wird unverändert gespeichert", function () {
+          expect(res.getBody().booking.totalprice).to.equal(0);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 30000
+
+docs: |-
+  Risiko R5. Grenzwertanalyse für den Preis: -1 (siehe Abweichung A-02), 0, 1.

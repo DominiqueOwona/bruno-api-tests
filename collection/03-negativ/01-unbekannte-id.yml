@@ -1,0 +1,26 @@
+info:
+  name: Unbekannte Buchungsnummer
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/booking/0"
+  headers:
+    - name: Accept
+      value: application/json
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status ist 404", function () {
+          expect(res.getStatus()).to.equal(404);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 30000
+
+docs: |-
+  Risiko R4. Buchungsnummern beginnen bei 1.

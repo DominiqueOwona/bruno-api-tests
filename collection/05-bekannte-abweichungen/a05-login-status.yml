@@ -1,0 +1,36 @@
+info:
+  name: A-05 Abgelehnter Login
+  type: http
+  seq: 5
+  tags:
+    - abweichung
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "username": "{{benutzer}}",
+        "password": "falsch"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("A-05 erwartet Status 401", function () {
+          expect(res.getStatus()).to.equal(401);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 30000
+
+docs: |-
+  Ist: Status 200. Soll: 401.
+  Dieser Test beschreibt das erwartete Verhalten und schlägt deshalb zurzeit fehl.

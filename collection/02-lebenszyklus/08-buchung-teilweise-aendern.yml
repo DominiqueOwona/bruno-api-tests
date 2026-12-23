@@ -1,0 +1,45 @@
+info:
+  name: Nur den Preis ändern (PATCH)
+  type: http
+  seq: 8
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/booking/{{buchungsId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Cookie
+      value: "token={{token}}"
+  body:
+    type: json
+    data: |-
+      {
+        "totalprice": 300
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status ist 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("Nur der Preis ist geändert", function () {
+          expect(res.getBody()).to.deep.equal({
+            firstname: "Testa",
+            lastname: bru.getVar("nachname"),
+            totalprice: 300,
+            depositpaid: false,
+            bookingdates: { checkin: "2027-03-02", checkout: "2027-03-08" },
+            additionalneeds: "Parkplatz"
+          });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 30000
+
+docs: |-
+  Risiko R2. Nur der Preis ändert sich, alle anderen Felder bleiben.

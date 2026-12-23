@@ -1,0 +1,44 @@
+info:
+  name: Login mit gültigen Daten
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "username": "{{benutzer}}",
+        "password": "{{passwort}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("token", res.getBody().token);
+    - type: tests
+      code: |-
+        test("Status ist 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("Token ist ein nicht leerer Text", function () {
+          expect(res.getBody().token).to.be.a("string").and.not.be.empty;
+        });
+
+        test("Antwortzeit liegt unter der Obergrenze", function () {
+          expect(res.getResponseTime()).to.be.below(Number(bru.getEnvVar("maxAntwortzeitMs")));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 30000
+
+docs: |-
+  Risiko R1. Das Token wird für PUT, PATCH und DELETE gebraucht.

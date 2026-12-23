@@ -1,0 +1,12 @@
+name: demo
+variables:
+  - name: baseUrl
+    value: https://restful-booker.herokuapp.com
+  # Öffentlich dokumentierte Demo-Zugangsdaten, kein echtes Geheimnis:
+  # https://restful-booker.herokuapp.com/apidoc/index.html
+  - name: benutzer
+    value: admin
+  - name: passwort
+    value: password123
+  - name: maxAntwortzeitMs
+    value: "5000"

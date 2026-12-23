@@ -1,0 +1,35 @@
+name: API-Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        lauf: ["test", "test:abweichungen", "test:gegenprobe"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Der Demo-Server setzt seine Daten alle 10 Minuten zurück. Fällt das in einen Lauf,
+      # hilft genau eine Wiederholung. Ein echter Fehler schlägt auch beim zweiten Mal fehl.
+      - name: Tests ausführen (höchstens eine Wiederholung)
+        run: npm run ${{ matrix.lauf }} || (echo "::warning::Erster Lauf fehlgeschlagen, eine Wiederholung" && sleep 30 && npm run ${{ matrix.lauf }})
+      - name: Berichte sichern
+        if: ${{ !cancelled() && matrix.lauf == 'test' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: testberichte
+          path: berichte/

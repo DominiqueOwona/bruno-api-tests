@@ -1,0 +1,5 @@
+node_modules/
+berichte/*
+!berichte/.gitkeep
+.env
+GUIDE_explication.md

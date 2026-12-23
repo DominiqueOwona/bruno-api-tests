@@ -1,0 +1,31 @@
+info:
+  name: Anlegen mit unvollständigem JSON
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/booking"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "firstname": "Testa"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status ist 400", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 30000
+
+docs: |-
+  Risiko R4. Der Text wird absichtlich ungültig gesendet (Klammer fehlt).

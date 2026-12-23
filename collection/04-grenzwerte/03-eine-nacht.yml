@@ -1,0 +1,47 @@
+info:
+  name: Kürzester Aufenthalt über den Jahreswechsel
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/booking"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "firstname": "Testa",
+        "lastname": "Bruno",
+        "totalprice": 90,
+        "depositpaid": true,
+        "bookingdates": {
+          "checkin": "2027-12-31",
+          "checkout": "2028-01-01"
+        },
+        "additionalneeds": "Frühstück"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status ist 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("Beide Daten werden unverändert gespeichert", function () {
+          expect(res.getBody().booking.bookingdates).to.deep.equal({
+            checkin: "2027-12-31",
+            checkout: "2028-01-01"
+          });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 30000
+
+docs: |-
+  Risiko R5. Eine Nacht, An- und Abreise in verschiedenen Jahren.

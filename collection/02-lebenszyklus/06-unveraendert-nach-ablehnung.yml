@@ -1,0 +1,31 @@
+info:
+  name: Buchung ist nach den Ablehnungen unverändert
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/booking/{{buchungsId}}"
+  headers:
+    - name: Accept
+      value: application/json
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status ist 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("Preis und Anzahlung sind unverändert", function () {
+          expect(res.getBody().totalprice).to.equal(150);
+          expect(res.getBody().depositpaid).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 30000
+
+docs: |-
+  Risiko R1. Ein Status 403 allein beweist nicht, dass der Server nichts geändert hat.
